@@ -1,6 +1,24 @@
-@Finansije.Api_HostAddress = http://localhost:5105
+@api = http://localhost:5105
 
-GET {{Finansije.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Registracija
+POST {{api}}/api/auth/registracija
+Content-Type: application/json
 
-###
+{
+  "email": "milos@test.com",
+  "ime": "Miloš",
+  "lozinka": "Lozinka123!"
+}
+
+### Prijava
+POST {{api}}/api/auth/prijava
+Content-Type: application/json
+
+{
+  "email": "milos@test.com",
+  "lozinka": "Lozinka123!"
+}
+
+### Ko sam ja (zalepi token iz odgovora prijave)
+GET {{api}}/api/auth/ja
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJGaW5hbnNpamUiLCJpc3MiOiJGaW5hbnNpamUiLCJleHAiOjE3OTQ2OTM3NzQsInN1YiI6IjM0ZmFkYjRhLWQ4NTAtNGRkOC1hNWViLTZmNGI4YmFhYzRhZiIsImVtYWlsIjoibWlsb3NAdGVzdC5jb20iLCJyb2xlIjoiS29yaXNuaWsiLCJpYXQiOjE3OTQ2OTAxNzQsIm5iZiI6MTc5NDY5MDE3NH0.QqUc8Go0X8v3kuci3_YnfiwM-OD10RKNcI6b6GKz86Y

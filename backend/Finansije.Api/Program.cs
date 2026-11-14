@@ -1,26 +1,60 @@
-using Finansije.Infrastructure;   // na vrh fajla
+using System.Text;
+using Finansije.Api.Greske;
+using Finansije.Application;
+using Finansije.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("Default")!);
-// Add services to the container.
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
+// JWT: kljuc dolazi iz user-secrets, nikad iz appsettings.json
+var jwt = builder.Configuration.GetSection("Jwt");
+var jwtKljuc = jwt["Kljuc"];
+if (string.IsNullOrWhiteSpace(jwtKljuc) || jwtKljuc.Length < 32)
+    throw new InvalidOperationException("Jwt:Kljuc nije podešen ili je kraći od 32 karaktera.");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false;   // claim-ovi ostaju "sub", "email", "role"
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt["Izdavac"],
+            ValidateAudience = true,
+            ValidAudience = jwt["Publika"],
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKljuc)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "email",
+            RoleClaimType = "role"
+        };
+    });
+builder.Services.AddAuthorization();
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<PoslovnaGreskaHandler>();
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
-
+app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();

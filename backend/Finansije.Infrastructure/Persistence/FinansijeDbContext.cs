@@ -1,10 +1,12 @@
 ﻿using Finansije.Domain.Entiteti;
 using Microsoft.EntityFrameworkCore;
 using Finansije.Infrastructure.Persistence.Seed;
+using Finansije.Application.Abstrakcije;
 
 namespace Finansije.Infrastructure.Persistence;
 
-public class FinansijeDbContext(DbContextOptions<FinansijeDbContext> options) : DbContext(options)
+public class FinansijeDbContext(DbContextOptions<FinansijeDbContext> options)
+    : DbContext(options), IFinansijeDbContext
 {
     public DbSet<Korisnik> Korisnici => Set<Korisnik>();
     public DbSet<Kategorija> Kategorije => Set<Kategorija>();
