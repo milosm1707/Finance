@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Finansije.Api/Finansije.Api.csproj" />
+  <Project Path="Finansije.Application/Finansije.Application.csproj" />
+  <Project Path="Finansije.Domain/Finansije.Domain.csproj" />
+  <Project Path="Finansije.Infrastructure/Finansije.Infrastructure.csproj" />
+  <Project Path="Finansije.Tests/Finansije.Tests.csproj" />
+</Solution>
