@@ -1,14 +1,22 @@
-using System.Text;
+using Finansije.Api.Bezbednost;
 using Finansije.Api.Greske;
 using Finansije.Application;
+using Finansije.Application.Abstrakcije;
 using Finansije.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
+using Finansije.Api.Bezbednost;
+using Finansije.Application.Abstrakcije;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITrenutniKorisnik, TrenutniKorisnik>();
 
 // JWT: kljuc dolazi iz user-secrets, nikad iz appsettings.json
 var jwt = builder.Configuration.GetSection("Jwt");
@@ -40,7 +48,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<PoslovnaGreskaHandler>();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

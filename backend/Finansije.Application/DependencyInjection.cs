@@ -1,4 +1,5 @@
 ﻿using Finansije.Application.Auth;
+using Finansije.Application.Kategorije;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Finansije.Application;
@@ -8,6 +9,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<AuthServis>();
+        services.AddScoped<KategorijaServis>();
         return services;
     }
 }

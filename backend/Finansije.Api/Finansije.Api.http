@@ -20,5 +20,71 @@ Content-Type: application/json
 }
 
 ### Ko sam ja (zalepi token iz odgovora prijave)
+
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJGaW5hbnNpamUiLCJpc3MiOiJGaW5hbnNpamUiLCJleHAiOjE3OTQ2OTU3NzcsInN1YiI6IjM0ZmFkYjRhLWQ4NTAtNGRkOC1hNWViLTZmNGI4YmFhYzRhZiIsImVtYWlsIjoibWlsb3NAdGVzdC5jb20iLCJyb2xlIjoiS29yaXNuaWsiLCJpYXQiOjE3OTQ2OTIxNzcsIm5iZiI6MTc5NDY5MjE3N30.CvR7PZFg2glLNpgsitzUKppNjs3C7gXBNl79A-dQcz8
 GET {{api}}/api/auth/ja
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJGaW5hbnNpamUiLCJpc3MiOiJGaW5hbnNpamUiLCJleHAiOjE3OTQ2OTM3NzQsInN1YiI6IjM0ZmFkYjRhLWQ4NTAtNGRkOC1hNWViLTZmNGI4YmFhYzRhZiIsImVtYWlsIjoibWlsb3NAdGVzdC5jb20iLCJyb2xlIjoiS29yaXNuaWsiLCJpYXQiOjE3OTQ2OTAxNzQsIm5iZiI6MTc5NDY5MDE3NH0.QqUc8Go0X8v3kuci3_YnfiwM-OD10RKNcI6b6GKz86Y
+Authorization: Bearer {{token}}
+
+### Sve kategorije
+GET {{api}}/api/kategorije
+Authorization: Bearer {{token}}
+
+### Nova kategorija
+POST {{api}}/api/kategorije
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "naziv": "Kafaa",
+  "tip": "Rashod",
+  "ikonica": "local_cafe",
+  "boja": "#795548"
+}
+
+### Duplikat podrazumevane (ocekuje se 409)
+POST {{api}}/api/kategorije
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "naziv": "prevoz", "tip": "Rashod" }
+
+### Tajna kategorija (ne sme da se vidi u listi)
+POST {{api}}/api/kategorije
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "naziv": "Tajna", "tip": "Rashod", "tajna": true }
+
+### Izmena
+PUT {{api}}/api/kategorije/c5cc8eef-83d4-4e48-9e08-c22115998cc5
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "naziv": "Kafa i čaj", "tip": "Rashod", "ikonica": "local_cafe", "boja": "#795548" }
+
+### Sakrivanje svoje kategorije
+POST {{api}}/api/kategorije/c5cc8eef-83d4-4e48-9e08-c22115998cc5/arhiviraj
+Authorization: Bearer {{token}}
+
+### Sakrivanje podrazumevane kategorije "Odeća i obuća"
+POST {{api}}/api/kategorije/00000000-0000-0000-0000-000000000006/arhiviraj
+Authorization: Bearer {{token}}
+
+### Lista sa sakrivenima
+GET {{api}}/api/kategorije?ukljuciArhivirane=true
+Authorization: Bearer {{token}}
+
+### Vracanje podrazumevane kategorije
+POST {{api}}/api/kategorije/00000000-0000-0000-0000-000000000006/vrati
+Authorization: Bearer {{token}}
+
+### Pokusaj izmene podrazumevane (ocekuje se 404)
+PUT {{api}}/api/kategorije/00000000-0000-0000-0000-000000000004
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "naziv": "Gorivo", "tip": "Rashod" }
+
+### Brisanje
+DELETE {{api}}/api/kategorije/ID_KATEGORIJE
+Authorization: Bearer {{token}}

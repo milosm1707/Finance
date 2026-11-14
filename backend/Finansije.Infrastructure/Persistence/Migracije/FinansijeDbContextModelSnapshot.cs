@@ -17,7 +17,7 @@ namespace Finansije.Infrastructure.Persistence.Migracije
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.4")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -315,6 +315,25 @@ namespace Finansije.Infrastructure.Persistence.Migracije
                     b.ToTable("sef", (string)null);
                 });
 
+            modelBuilder.Entity("Finansije.Domain.Entiteti.SkrivenaKategorija", b =>
+                {
+                    b.Property<Guid>("KorisnikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("korisnik_id");
+
+                    b.Property<Guid>("KategorijaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kategorija_id");
+
+                    b.HasKey("KorisnikId", "KategorijaId")
+                        .HasName("pk_skrivena_kategorija");
+
+                    b.HasIndex("KategorijaId")
+                        .HasDatabaseName("ix_skrivena_kategorija_kategorija_id");
+
+                    b.ToTable("skrivena_kategorija", (string)null);
+                });
+
             modelBuilder.Entity("Finansije.Domain.Entiteti.Transakcija", b =>
                 {
                     b.Property<Guid>("Id")
@@ -382,6 +401,27 @@ namespace Finansije.Infrastructure.Persistence.Migracije
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_sef_korisnik_korisnik_id");
+
+                    b.Navigation("Korisnik");
+                });
+
+            modelBuilder.Entity("Finansije.Domain.Entiteti.SkrivenaKategorija", b =>
+                {
+                    b.HasOne("Finansije.Domain.Entiteti.Kategorija", "Kategorija")
+                        .WithMany()
+                        .HasForeignKey("KategorijaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_skrivena_kategorija_kategorija_kategorija_id");
+
+                    b.HasOne("Finansije.Domain.Entiteti.Korisnik", "Korisnik")
+                        .WithMany()
+                        .HasForeignKey("KorisnikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_skrivena_kategorija_korisnik_korisnik_id");
+
+                    b.Navigation("Kategorija");
 
                     b.Navigation("Korisnik");
                 });

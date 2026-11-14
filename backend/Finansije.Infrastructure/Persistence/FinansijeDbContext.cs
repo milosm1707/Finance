@@ -12,6 +12,7 @@ public class FinansijeDbContext(DbContextOptions<FinansijeDbContext> options)
     public DbSet<Kategorija> Kategorije => Set<Kategorija>();
     public DbSet<Transakcija> Transakcije => Set<Transakcija>();
     public DbSet<Sef> Sefovi => Set<Sef>();
+    public DbSet<SkrivenaKategorija> SkriveneKategorije => Set<SkrivenaKategorija>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -61,6 +62,16 @@ public class FinansijeDbContext(DbContextOptions<FinansijeDbContext> options)
             e.HasKey(s => s.KorisnikId);
             e.HasOne(s => s.Korisnik).WithOne(k => k.Sef)
              .HasForeignKey<Sef>(s => s.KorisnikId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<SkrivenaKategorija>(e =>
+        {
+            e.ToTable("skrivena_kategorija");
+            e.HasKey(s => new { s.KorisnikId, s.KategorijaId });   // korisnik ne moze dvaput sakriti istu
+            e.HasOne(s => s.Korisnik).WithMany()
+             .HasForeignKey(s => s.KorisnikId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(s => s.Kategorija).WithMany()
+             .HasForeignKey(s => s.KategorijaId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
