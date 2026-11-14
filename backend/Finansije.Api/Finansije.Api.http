@@ -21,7 +21,7 @@ Content-Type: application/json
 
 ### Ko sam ja (zalepi token iz odgovora prijave)
 
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJGaW5hbnNpamUiLCJpc3MiOiJGaW5hbnNpamUiLCJleHAiOjE3OTQ2OTU3NzcsInN1YiI6IjM0ZmFkYjRhLWQ4NTAtNGRkOC1hNWViLTZmNGI4YmFhYzRhZiIsImVtYWlsIjoibWlsb3NAdGVzdC5jb20iLCJyb2xlIjoiS29yaXNuaWsiLCJpYXQiOjE3OTQ2OTIxNzcsIm5iZiI6MTc5NDY5MjE3N30.CvR7PZFg2glLNpgsitzUKppNjs3C7gXBNl79A-dQcz8
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJGaW5hbnNpamUiLCJpc3MiOiJGaW5hbnNpamUiLCJleHAiOjE3OTQ2OTcxMTcsInN1YiI6IjM0ZmFkYjRhLWQ4NTAtNGRkOC1hNWViLTZmNGI4YmFhYzRhZiIsImVtYWlsIjoibWlsb3NAdGVzdC5jb20iLCJyb2xlIjoiS29yaXNuaWsiLCJpYXQiOjE3OTQ2OTM1MTcsIm5iZiI6MTc5NDY5MzUxN30.0qzMtM3Ue679kylbpzQABh1AIK88YBkJ-b88ZhwMJWI
 GET {{api}}/api/auth/ja
 Authorization: Bearer {{token}}
 
@@ -35,7 +35,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "naziv": "Kafaa",
+  "naziv": "Kafatest",
   "tip": "Rashod",
   "ikonica": "local_cafe",
   "boja": "#795548"
@@ -53,17 +53,17 @@ POST {{api}}/api/kategorije
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "naziv": "Tajna", "tip": "Rashod", "tajna": true }
+{ "naziv": "Tajna1", "tip": "Rashod", "tajna": true }
 
 ### Izmena
-PUT {{api}}/api/kategorije/c5cc8eef-83d4-4e48-9e08-c22115998cc5
+PUT {{api}}/api/kategorije/0434b992-d6d3-4ebb-9b36-589a86c74461
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "naziv": "Kafa i čaj", "tip": "Rashod", "ikonica": "local_cafe", "boja": "#795548" }
 
 ### Sakrivanje svoje kategorije
-POST {{api}}/api/kategorije/c5cc8eef-83d4-4e48-9e08-c22115998cc5/arhiviraj
+POST {{api}}/api/kategorije/a39c85e4-2f4a-4d22-80bc-924873f984d1/arhiviraj
 Authorization: Bearer {{token}}
 
 ### Sakrivanje podrazumevane kategorije "Odeća i obuća"
@@ -86,5 +86,5 @@ Content-Type: application/json
 { "naziv": "Gorivo", "tip": "Rashod" }
 
 ### Brisanje
-DELETE {{api}}/api/kategorije/ID_KATEGORIJE
+DELETE {{api}}/api/kategorije/0434b992-d6d3-4ebb-9b36-589a86c74461
 Authorization: Bearer {{token}}
