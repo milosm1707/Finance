@@ -1,5 +1,6 @@
 ﻿using Finansije.Domain.Entiteti;
 using Microsoft.EntityFrameworkCore;
+using Finansije.Infrastructure.Persistence.Seed;
 
 namespace Finansije.Infrastructure.Persistence;
 
@@ -36,6 +37,7 @@ public class FinansijeDbContext(DbContextOptions<FinansijeDbContext> options) : 
             e.HasIndex(k => new { k.KorisnikId, k.Naziv }).IsUnique().AreNullsDistinct(false);
             e.HasOne(k => k.Korisnik).WithMany(k => k.Kategorije)
              .HasForeignKey(k => k.KorisnikId).OnDelete(DeleteBehavior.Cascade);
+            e.HasData(PodrazumevaneKategorije.Sve);
         });
 
         mb.Entity<Transakcija>(e =>

@@ -76,6 +76,168 @@ namespace Finansije.Infrastructure.Persistence.Migracije
                         {
                             t.HasCheckConstraint("ck_kategorija_tajna_samo_korisnicka", "NOT tajna OR korisnik_id IS NOT NULL");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            Arhivirana = false,
+                            Boja = "#E57373",
+                            Ikonica = "shopping_cart",
+                            Naziv = "Namirnice",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000002"),
+                            Arhivirana = false,
+                            Boja = "#64B5F6",
+                            Ikonica = "home",
+                            Naziv = "Stanovanje",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000003"),
+                            Arhivirana = false,
+                            Boja = "#FFB74D",
+                            Ikonica = "bolt",
+                            Naziv = "Režije",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000004"),
+                            Arhivirana = false,
+                            Boja = "#4DB6AC",
+                            Ikonica = "directions_bus",
+                            Naziv = "Prevoz",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000005"),
+                            Arhivirana = false,
+                            Boja = "#F06292",
+                            Ikonica = "local_hospital",
+                            Naziv = "Zdravlje",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000006"),
+                            Arhivirana = false,
+                            Boja = "#BA68C8",
+                            Ikonica = "checkroom",
+                            Naziv = "Odeća i obuća",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000007"),
+                            Arhivirana = false,
+                            Boja = "#FF8A65",
+                            Ikonica = "celebration",
+                            Naziv = "Zabava i izlasci",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000008"),
+                            Arhivirana = false,
+                            Boja = "#7986CB",
+                            Ikonica = "school",
+                            Naziv = "Obrazovanje",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000009"),
+                            Arhivirana = false,
+                            Boja = "#A1887F",
+                            Ikonica = "subscriptions",
+                            Naziv = "Pretplate",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000010"),
+                            Arhivirana = false,
+                            Boja = "#F48FB1",
+                            Ikonica = "redeem",
+                            Naziv = "Pokloni",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000011"),
+                            Arhivirana = false,
+                            Boja = "#90A4AE",
+                            Ikonica = "more_horiz",
+                            Naziv = "Ostali rashodi",
+                            Tajna = false,
+                            Tip = "Rashod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000101"),
+                            Arhivirana = false,
+                            Boja = "#81C784",
+                            Ikonica = "payments",
+                            Naziv = "Plata",
+                            Tajna = false,
+                            Tip = "Prihod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000102"),
+                            Arhivirana = false,
+                            Boja = "#AED581",
+                            Ikonica = "workspace_premium",
+                            Naziv = "Stipendija",
+                            Tajna = false,
+                            Tip = "Prihod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000103"),
+                            Arhivirana = false,
+                            Boja = "#4DD0E1",
+                            Ikonica = "work",
+                            Naziv = "Honorari",
+                            Tajna = false,
+                            Tip = "Prihod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000104"),
+                            Arhivirana = false,
+                            Boja = "#FFD54F",
+                            Ikonica = "card_giftcard",
+                            Naziv = "Primljeni pokloni",
+                            Tajna = false,
+                            Tip = "Prihod"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000105"),
+                            Arhivirana = false,
+                            Boja = "#A5D6A7",
+                            Ikonica = "attach_money",
+                            Naziv = "Ostali prihodi",
+                            Tajna = false,
+                            Tip = "Prihod"
+                        });
                 });
 
             modelBuilder.Entity("Finansije.Domain.Entiteti.Korisnik", b =>
