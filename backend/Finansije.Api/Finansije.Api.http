@@ -88,3 +88,24 @@ Content-Type: application/json
 ### Brisanje
 DELETE {{api}}/api/kategorije/0434b992-d6d3-4ebb-9b36-589a86c74461
 Authorization: Bearer {{token}}
+
+
+### Dostupne valute (prvi put preuzima kursnu listu za danas)
+GET {{api}}/api/valute
+Authorization: Bearer {{token}}
+
+### Danasnji kurs evra
+GET {{api}}/api/valute/kurs?valuta=EUR
+Authorization: Bearer {{token}}
+
+### Kurs evra na odredjeni dan
+GET {{api}}/api/valute/kurs?valuta=EUR&datum=2026-10-01
+Authorization: Bearer {{token}}
+
+### Nepostojeca valuta (ocekuje se 400)
+GET {{api}}/api/valute/kurs?valuta=XYZ
+Authorization: Bearer {{token}}
+
+### Buduci datum (ocekuje se 400)
+GET {{api}}/api/valute/kurs?valuta=EUR&datum=2030-01-01
+Authorization: Bearer {{token}}

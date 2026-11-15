@@ -290,6 +290,32 @@ namespace Finansije.Infrastructure.Persistence.Migracije
                     b.ToTable("korisnik", (string)null);
                 });
 
+            modelBuilder.Entity("Finansije.Domain.Entiteti.Kurs", b =>
+                {
+                    b.Property<DateOnly>("Datum")
+                        .HasColumnType("date")
+                        .HasColumnName("datum");
+
+                    b.Property<string>("Valuta")
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("valuta")
+                        .IsFixedLength();
+
+                    b.Property<decimal>("RsdZaJedinicu")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("rsd_za_jedinicu");
+
+                    b.HasKey("Datum", "Valuta")
+                        .HasName("pk_kurs");
+
+                    b.ToTable("kurs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_kurs_pozitivan", "rsd_za_jedinicu > 0");
+                        });
+                });
+
             modelBuilder.Entity("Finansije.Domain.Entiteti.Sef", b =>
                 {
                     b.Property<Guid>("KorisnikId")
@@ -350,6 +376,13 @@ namespace Finansije.Infrastructure.Persistence.Migracije
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("iznos");
 
+                    b.Property<decimal>("IznosRsd")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("iznos_rsd")
+                        .HasComputedColumnSql("round(iznos * kurs_rsd, 2)", true);
+
                     b.Property<Guid>("KategorijaId")
                         .HasColumnType("uuid")
                         .HasColumnName("kategorija_id");
@@ -362,10 +395,22 @@ namespace Finansije.Infrastructure.Persistence.Migracije
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("kreirana");
 
+                    b.Property<decimal>("KursRsd")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("kurs_rsd");
+
                     b.Property<string>("Opis")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("opis");
+
+                    b.Property<string>("Valuta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("valuta")
+                        .IsFixedLength();
 
                     b.HasKey("Id")
                         .HasName("pk_transakcija");
@@ -379,6 +424,10 @@ namespace Finansije.Infrastructure.Persistence.Migracije
                     b.ToTable("transakcija", null, t =>
                         {
                             t.HasCheckConstraint("ck_transakcija_iznos_pozitivan", "iznos > 0");
+
+                            t.HasCheckConstraint("ck_transakcija_kurs_pozitivan", "kurs_rsd > 0");
+
+                            t.HasCheckConstraint("ck_transakcija_valuta_format", "valuta ~ '^[A-Z]{3}$'");
                         });
                 });
 

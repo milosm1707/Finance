@@ -14,6 +14,8 @@ public class FinansijeDbContext(DbContextOptions<FinansijeDbContext> options)
     public DbSet<Sef> Sefovi => Set<Sef>();
     public DbSet<SkrivenaKategorija> SkriveneKategorije => Set<SkrivenaKategorija>();
 
+    public DbSet<Kurs> Kursevi => Set<Kurs>();
+
     protected override void OnModelCreating(ModelBuilder mb)
     {
         mb.Entity<Korisnik>(e =>
@@ -45,9 +47,17 @@ public class FinansijeDbContext(DbContextOptions<FinansijeDbContext> options)
 
         mb.Entity<Transakcija>(e =>
         {
-            e.ToTable("transakcija", t => t.HasCheckConstraint(
-                "ck_transakcija_iznos_pozitivan", "iznos > 0"));
+            e.ToTable("transakcija", t =>
+            {
+                t.HasCheckConstraint("ck_transakcija_iznos_pozitivan", "iznos > 0");
+                t.HasCheckConstraint("ck_transakcija_kurs_pozitivan", "kurs_rsd > 0");
+                t.HasCheckConstraint("ck_transakcija_valuta_format", "valuta ~ '^[A-Z]{3}$'");
+            });
             e.Property(t => t.Iznos).HasPrecision(12, 2);
+            e.Property(t => t.Valuta).HasMaxLength(3).IsFixedLength();
+            e.Property(t => t.KursRsd).HasPrecision(18, 6);
+            e.Property(t => t.IznosRsd).HasPrecision(14, 2)
+             .HasComputedColumnSql("round(iznos * kurs_rsd, 2)", stored: true);
             e.Property(t => t.Opis).HasMaxLength(500);
             e.HasIndex(t => new { t.KorisnikId, t.Datum });
             e.HasOne(t => t.Korisnik).WithMany(k => k.Transakcije)
@@ -72,6 +82,14 @@ public class FinansijeDbContext(DbContextOptions<FinansijeDbContext> options)
              .HasForeignKey(s => s.KorisnikId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(s => s.Kategorija).WithMany()
              .HasForeignKey(s => s.KategorijaId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<Kurs>(e =>
+        {
+            e.ToTable("kurs", t => t.HasCheckConstraint("ck_kurs_pozitivan", "rsd_za_jedinicu > 0"));
+            e.HasKey(k => new { k.Datum, k.Valuta });
+            e.Property(k => k.Valuta).HasMaxLength(3).IsFixedLength();
+            e.Property(k => k.RsdZaJedinicu).HasPrecision(18, 6);
         });
     }
 }
