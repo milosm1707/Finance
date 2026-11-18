@@ -11,6 +11,7 @@ Content-Type: application/json
 }
 
 ### Prijava
+# @name prijava
 POST {{api}}/api/auth/prijava
 Content-Type: application/json
 
@@ -19,9 +20,8 @@ Content-Type: application/json
   "lozinka": "Lozinka123!"
 }
 
-### Ko sam ja (zalepi token iz odgovora prijave)
-
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJGaW5hbnNpamUiLCJpc3MiOiJGaW5hbnNpamUiLCJleHAiOjE3OTQ2OTcxMTcsInN1YiI6IjM0ZmFkYjRhLWQ4NTAtNGRkOC1hNWViLTZmNGI4YmFhYzRhZiIsImVtYWlsIjoibWlsb3NAdGVzdC5jb20iLCJyb2xlIjoiS29yaXNuaWsiLCJpYXQiOjE3OTQ2OTM1MTcsIm5iZiI6MTc5NDY5MzUxN30.0qzMtM3Ue679kylbpzQABh1AIK88YBkJ-b88ZhwMJWI
+### Ko sam ja
+@token = {{prijava.response.body.$.token}}
 GET {{api}}/api/auth/ja
 Authorization: Bearer {{token}}
 
@@ -35,7 +35,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "naziv": "Kafatest",
+  "naziv": "Kafa",
   "tip": "Rashod",
   "ikonica": "local_cafe",
   "boja": "#795548"
@@ -56,14 +56,14 @@ Content-Type: application/json
 { "naziv": "Tajna1", "tip": "Rashod", "tajna": true }
 
 ### Izmena
-PUT {{api}}/api/kategorije/0434b992-d6d3-4ebb-9b36-589a86c74461
+PUT {{api}}/api/kategorije/6d45a512-e3e6-427f-b273-4bd4695dce50
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "naziv": "Kafa i čaj", "tip": "Rashod", "ikonica": "local_cafe", "boja": "#795548" }
+{ "naziv": "Kafa i ", "tip": "Rashod", "ikonica": "local_cafe", "boja": "#795548" }
 
 ### Sakrivanje svoje kategorije
-POST {{api}}/api/kategorije/a39c85e4-2f4a-4d22-80bc-924873f984d1/arhiviraj
+POST {{api}}/api/kategorije/6d45a512-e3e6-427f-b273-4bd4695dce50/arhiviraj
 Authorization: Bearer {{token}}
 
 ### Sakrivanje podrazumevane kategorije "Odeća i obuća"
@@ -86,7 +86,7 @@ Content-Type: application/json
 { "naziv": "Gorivo", "tip": "Rashod" }
 
 ### Brisanje
-DELETE {{api}}/api/kategorije/0434b992-d6d3-4ebb-9b36-589a86c74461
+DELETE {{api}}/api/kategorije/6d45a512-e3e6-427f-b273-4bd4695dce50
 Authorization: Bearer {{token}}
 
 
@@ -108,4 +108,96 @@ Authorization: Bearer {{token}}
 
 ### Buduci datum (ocekuje se 400)
 GET {{api}}/api/valute/kurs?valuta=EUR&datum=2030-01-01
+Authorization: Bearer {{token}}
+
+
+
+### ===== TRANSAKCIJE =====
+
+### Trosak u dinarima (Namirnice)
+# @name dinari
+POST {{api}}/api/transakcije
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "kategorijaId": "00000000-0000-0000-0000-000000000001",
+  "iznos": 1500,
+  "valuta": "RSD",
+  "datum": "2026-11-14",
+  "opis": "Maxi nedeljna kupovina"
+}
+
+### Trosak u evrima (Zabava i izlasci)
+# @name evri
+POST {{api}}/api/transakcije
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "kategorijaId": "00000000-0000-0000-0000-000000000007",
+  "iznos": 80,
+  "valuta": "eur",
+  "datum": "2026-11-01",
+  "opis": "Koncert u Beču"
+}
+
+### Prihod (Plata)
+POST {{api}}/api/transakcije
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "kategorijaId": "00000000-0000-0000-0000-000000000101",
+  "iznos": 95000,
+  "valuta": "RSD",
+  "datum": "2026-11-05",
+  "opis": "Plata za oktobar"
+}
+
+### Lista (sve)
+GET {{api}}/api/transakcije
+Authorization: Bearer {{token}}
+
+### Lista: samo rashodi u novembru
+GET {{api}}/api/transakcije?tip=Rashod&od=2026-11-01&do=2026-11-30
+Authorization: Bearer {{token}}
+
+### Pretraga po opisu
+GET {{api}}/api/transakcije?pretraga=koncert
+Authorization: Bearer {{token}}
+
+### Jedna transakcija
+GET {{api}}/api/transakcije/{{evri.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Izmena: isti iznos, ali u dolarima (kurs mora da se promeni)
+PUT {{api}}/api/transakcije/{{evri.response.body.$.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "kategorijaId": "00000000-0000-0000-0000-000000000007",
+  "iznos": 80,
+  "valuta": "USD",
+  "datum": "2026-11-01",
+  "opis": "Koncert u Beču"
+}
+
+### Buduci datum (ocekuje se 400)
+POST {{api}}/api/transakcije
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kategorijaId": "00000000-0000-0000-0000-000000000001", "iznos": 100, "valuta": "RSD", "datum": "2030-01-01" }
+
+### Negativan iznos (ocekuje se 400)
+POST {{api}}/api/transakcije
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kategorijaId": "00000000-0000-0000-0000-000000000001", "iznos": -5, "valuta": "RSD", "datum": "2026-11-14" }
+
+### Brisanje
+DELETE {{api}}/api/transakcije/{{dinari.response.body.$.id}}
 Authorization: Bearer {{token}}

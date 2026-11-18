@@ -7,9 +7,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization;
-using Finansije.Api.Bezbednost;
-using Finansije.Application.Abstrakcije;
 
 var builder = WebApplication.CreateBuilder(args);
 

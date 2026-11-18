@@ -5,7 +5,6 @@ using Finansije.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Finansije.Infrastructure.Kursevi;
 
 namespace Finansije.Infrastructure;
 
