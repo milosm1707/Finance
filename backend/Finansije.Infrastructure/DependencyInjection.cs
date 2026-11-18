@@ -1,5 +1,6 @@
 ﻿using Finansije.Application.Abstrakcije;
 using Finansije.Infrastructure.Bezbednost;
+using Finansije.Infrastructure.Kursevi;
 using Finansije.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -19,6 +20,11 @@ public static class DependencyInjection
         services.Configure<JwtPodesavanja>(config.GetSection(JwtPodesavanja.Sekcija));
         services.AddSingleton<IJwtGenerator, JwtGenerator>();
         services.AddSingleton<IHesiranjeLozinke, HesiranjeLozinke>();
+        services.AddHttpClient<IKursnaLista, KursnaListaNbs>(c =>
+        {
+            c.BaseAddress = new Uri("https://kurs.resenje.org/");
+            c.Timeout = TimeSpan.FromSeconds(10);
+        });
 
         return services;
     }
