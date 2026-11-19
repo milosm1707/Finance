@@ -15,6 +15,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITrenutniKorisnik, TrenutniKorisnik>();
+builder.Services.AddScoped<ISefKontekst, SefKontekst>();
 
 // JWT: kljuc dolazi iz user-secrets, nikad iz appsettings.json
 var jwt = builder.Configuration.GetSection("Jwt");

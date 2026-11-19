@@ -164,7 +164,7 @@ GET {{api}}/api/transakcije?tip=Rashod&od=2026-11-01&do=2026-11-30
 Authorization: Bearer {{token}}
 
 ### Pretraga po opisu
-GET {{api}}/api/transakcije?pretraga=koncert
+GET {{api}}/api/transakcije?pretraga=beč
 Authorization: Bearer {{token}}
 
 ### Jedna transakcija
@@ -201,3 +201,76 @@ Content-Type: application/json
 ### Brisanje
 DELETE {{api}}/api/transakcije/{{dinari.response.body.$.id}}
 Authorization: Bearer {{token}}
+
+### ===== SEF =====
+
+### Prijava kao demo Milos
+# @name prijavaDemo
+POST {{api}}/api/auth/prijava
+Content-Type: application/json
+
+{ "email": "milos@finansije.test", "lozinka": "Demo12345!" }
+
+### Status sefa (postoji: false)
+GET {{api}}/api/sef/status
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+
+### Postavljanje PIN-a
+POST {{api}}/api/sef/pin
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+Content-Type: application/json
+
+{ "pin": "1234" }
+
+### Kategorije BEZ sefa (nema "Pokloni za rođendan")
+GET {{api}}/api/kategorije
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+
+### Transakcije BEZ sefa (zapamti ukupnoRashodRsd)
+GET {{api}}/api/transakcije?velicina=1
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+
+### Pogresan PIN (ocekuje se 400)
+POST {{api}}/api/sef/otkljucaj
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+Content-Type: application/json
+
+{ "pin": "0000" }
+
+### Otkljucavanje
+# @name sef
+POST {{api}}/api/sef/otkljucaj
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+Content-Type: application/json
+
+{ "pin": "1234" }
+
+### Kategorije SA sefom (ima "Pokloni za rođendan", tajna: true)
+GET {{api}}/api/kategorije
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+X-Sef-Token: {{sef.response.body.$.token}}
+
+### Transakcije SA sefom (ukupnoRashodRsd je VECI: stvarno ukupno)
+GET {{api}}/api/transakcije?velicina=1
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+X-Sef-Token: {{sef.response.body.$.token}}
+
+### Samo tajne transakcije (kad iz prethodnog odgovora uzmes ID tajne kategorije)
+GET {{api}}/api/transakcije?kategorijaId=96f56cdb-0aca-4de7-8270-bcabdc4a9be1
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+X-Sef-Token: {{sef.response.body.$.token}}
+
+### Ista stvar BEZ sefa (ocekuje se prazna lista)
+GET {{api}}/api/transakcije?kategorijaId=96f56cdb-0aca-4de7-8270-bcabdc4a9be1
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+
+### Sef token kao glavni token (ocekuje se 401)
+GET {{api}}/api/kategorije
+Authorization: Bearer {{sef.response.body.$.token}}
+
+### Reset PIN-a lozinkom naloga
+POST {{api}}/api/sef/resetuj-pin
+Authorization: Bearer {{prijavaDemo.response.body.$.token}}
+Content-Type: application/json
+
+{ "lozinka": "Demo12345!", "noviPin": "5678" }
