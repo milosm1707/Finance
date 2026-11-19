@@ -8,4 +8,5 @@ public class JwtPodesavanja
     public string Izdavac { get; set; } = "";
     public string Publika { get; set; } = "";
     public int TrajanjeMinuta { get; set; } = 60;
+    public int SefTrajanjeMinuta { get; set; } = 15;
 }

@@ -5,16 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Finansije.Application.Kategorije;
 
-public class KategorijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutni)
+public class KategorijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutni, ISefKontekst sef)
 {
     public async Task<List<KategorijaDto>> SveAsync(bool ukljuciArhivirane, CancellationToken ct)
     {
         var korisnikId = trenutni.Id;
+        var sefOtkljucan = await sef.JeOtkljucanAsync();
 
-        // Za podrazumevanu kategoriju "sakrivena" se cita iz skrivena_kategorija,
-        // za korisnikovu iz kolone arhivirana
         var upit = db.Kategorije
-            .Where(k => (k.KorisnikId == null || k.KorisnikId == korisnikId) && !k.Tajna)
+            .Where(k => (k.KorisnikId == null || k.KorisnikId == korisnikId) && (!k.Tajna || sefOtkljucan))
             .Select(k => new
             {
                 Kategorija = k,
@@ -40,6 +39,9 @@ public class KategorijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutni
         var korisnikId = trenutni.Id;
         var naziv = zahtev.Naziv.Trim();
 
+        if (zahtev.Tajna && !await sef.JeOtkljucanAsync())
+            throw new PoslovnaGreska("Tajna kategorija može da se napravi samo dok je sef otključan.", 403);
+
         await ProveriJedinstvenNazivAsync(korisnikId, naziv, izuzmiId: null, ct);
 
         var kategorija = new Kategorija
@@ -64,6 +66,9 @@ public class KategorijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutni
         var kategorija = await NadjiSvojuAsync(id, korisnikId, ct);
         var naziv = zahtev.Naziv.Trim();
 
+        if (zahtev.Tajna && !kategorija.Tajna && !await sef.JeOtkljucanAsync())
+            throw new PoslovnaGreska("Kategorija može da postane tajna samo dok je sef otključan.", 403);
+
         await ProveriJedinstvenNazivAsync(korisnikId, naziv, izuzmiId: id, ct);
 
         if (kategorija.Tip != zahtev.Tip!.Value &&
@@ -74,13 +79,12 @@ public class KategorijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutni
         kategorija.Tip = zahtev.Tip.Value;
         kategorija.Ikonica = zahtev.Ikonica;
         kategorija.Boja = zahtev.Boja;
-        kategorija.Tajna = zahtev.Tajna;   // kasnije: menjanje tajnosti samo uz otkljucan sef
+        kategorija.Tajna = zahtev.Tajna;
 
         await db.SaveChangesAsync(ct);
         return UDto(kategorija);
     }
 
-    // Radi i za podrazumevane (sakriva samo za ovog korisnika) i za korisnikove kategorije
     public async Task PostaviArhiviranjeAsync(Guid id, bool arhivirana, CancellationToken ct)
     {
         var korisnikId = trenutni.Id;
@@ -133,16 +137,23 @@ public class KategorijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutni
         await tx.CommitAsync(ct);
     }
 
-    // Samo korisnikove kategorije (za izmenu i brisanje); podrazumevane i tudje -> 404
-    private async Task<Kategorija> NadjiSvojuAsync(Guid id, Guid korisnikId, CancellationToken ct) =>
-        await db.Kategorije.SingleOrDefaultAsync(k => k.Id == id && k.KorisnikId == korisnikId, ct)
-        ?? throw new PoslovnaGreska("Kategorija ne postoji ili ne može da se menja.", 404);
+    // Samo korisnikove kategorije; tajne samo uz otkljucan sef; ostalo -> 404
+    private async Task<Kategorija> NadjiSvojuAsync(Guid id, Guid korisnikId, CancellationToken ct)
+    {
+        var sefOtkljucan = await sef.JeOtkljucanAsync();
+        return await db.Kategorije.SingleOrDefaultAsync(k =>
+                k.Id == id && k.KorisnikId == korisnikId && (!k.Tajna || sefOtkljucan), ct)
+            ?? throw new PoslovnaGreska("Kategorija ne postoji ili ne može da se menja.", 404);
+    }
 
-    // Podrazumevane + korisnikove (za sakrivanje i kao cilj prebacivanja); tudje -> 404
-    private async Task<Kategorija> NadjiVidljivuAsync(Guid id, Guid korisnikId, CancellationToken ct) =>
-        await db.Kategorije.SingleOrDefaultAsync(k =>
-            k.Id == id && (k.KorisnikId == null || k.KorisnikId == korisnikId), ct)
-        ?? throw new PoslovnaGreska("Kategorija ne postoji.", 404);
+    // Podrazumevane + korisnikove; tajne samo uz otkljucan sef; tudje -> 404
+    private async Task<Kategorija> NadjiVidljivuAsync(Guid id, Guid korisnikId, CancellationToken ct)
+    {
+        var sefOtkljucan = await sef.JeOtkljucanAsync();
+        return await db.Kategorije.SingleOrDefaultAsync(k =>
+                k.Id == id && (k.KorisnikId == null || k.KorisnikId == korisnikId) && (!k.Tajna || sefOtkljucan), ct)
+            ?? throw new PoslovnaGreska("Kategorija ne postoji.", 404);
+    }
 
     private async Task<bool> JeSakrivenaAsync(Kategorija k, Guid korisnikId, CancellationToken ct) =>
         k.KorisnikId is null

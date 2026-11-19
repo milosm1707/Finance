@@ -8,11 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Finansije.Application.Transakcije;
 
-public class TransakcijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutni, IKursnaLista kursnaLista)
+public class TransakcijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutni, IKursnaLista kursnaLista, ISefKontekst sef)
 {
     public async Task<StranicaTransakcija> PretraziAsync(TransakcijaFilter f, CancellationToken ct)
     {
-        var upit = Moje(trenutni.Id);
+        var upit = await MojeAsync();
 
         if (f.Od is { } od) upit = upit.Where(x => x.Datum >= od);
         if (f.Do is { } doDatuma) upit = upit.Where(x => x.Datum <= doDatuma);
@@ -29,7 +29,6 @@ public class TransakcijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutn
 
         var ukupno = await upit.CountAsync(ct);
 
-        // Zbir za ceo filter (sve stranice), grupisano po tipu kategorije
         var sume = await upit
             .GroupBy(x => x.Kategorija.Tip)
             .Select(g => new { Tip = g.Key, Suma = g.Sum(x => x.IznosRsd) })
@@ -49,7 +48,7 @@ public class TransakcijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutn
     }
 
     public async Task<TransakcijaDto> VratiAsync(Guid id, CancellationToken ct) =>
-        await Moje(trenutni.Id).Where(x => x.Id == id).Select(UDto).SingleOrDefaultAsync(ct)
+        await (await MojeAsync()).Where(x => x.Id == id).Select(UDto).SingleOrDefaultAsync(ct)
         ?? throw new PoslovnaGreska("Transakcija ne postoji.", 404);
 
     public async Task<TransakcijaDto> KreirajAsync(TransakcijaZahtev z, CancellationToken ct)
@@ -79,16 +78,14 @@ public class TransakcijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutn
     public async Task<TransakcijaDto> IzmeniAsync(Guid id, TransakcijaZahtev z, CancellationToken ct)
     {
         var korisnikId = trenutni.Id;
-        var transakcija = await Moje(korisnikId).SingleOrDefaultAsync(x => x.Id == id, ct)
+        var transakcija = await (await MojeAsync()).SingleOrDefaultAsync(x => x.Id == id, ct)
             ?? throw new PoslovnaGreska("Transakcija ne postoji.", 404);
 
         var (datum, valuta) = ProveriDatumIValutu(z);
 
-        // Kategorija se proverava samo ako se menja (postojeca moze ostati i ako je u medjuvremenu sakrivena)
         if (transakcija.KategorijaId != z.KategorijaId)
             await ProveriKategorijuAsync(z.KategorijaId!.Value, korisnikId, ct);
 
-        // Kurs se ponovo uzima samo kad se promene valuta ili datum
         if (transakcija.Valuta != valuta || transakcija.Datum != datum)
             transakcija.KursRsd = await kursnaLista.RsdZaJedinicuAsync(valuta, datum, ct);
 
@@ -104,14 +101,18 @@ public class TransakcijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutn
 
     public async Task ObrisiAsync(Guid id, CancellationToken ct)
     {
-        var obrisano = await Moje(trenutni.Id).Where(x => x.Id == id).ExecuteDeleteAsync(ct);
+        var obrisano = await (await MojeAsync()).Where(x => x.Id == id).ExecuteDeleteAsync(ct);
         if (obrisano == 0)
             throw new PoslovnaGreska("Transakcija ne postoji.", 404);
     }
 
-    // Transakcije ulogovanog korisnika, bez onih u tajnim kategorijama (njih ce prikazivati sef)
-    private IQueryable<Transakcija> Moje(Guid korisnikId) =>
-        db.Transakcije.Where(x => x.KorisnikId == korisnikId && !x.Kategorija.Tajna);
+    // Transakcije ulogovanog korisnika; one u tajnim kategorijama samo uz otkljucan sef
+    private async Task<IQueryable<Transakcija>> MojeAsync()
+    {
+        var korisnikId = trenutni.Id;
+        var sefOtkljucan = await sef.JeOtkljucanAsync();
+        return db.Transakcije.Where(x => x.KorisnikId == korisnikId && (!x.Kategorija.Tajna || sefOtkljucan));
+    }
 
     private static (DateOnly Datum, string Valuta) ProveriDatumIValutu(TransakcijaZahtev z)
     {
@@ -132,16 +133,16 @@ public class TransakcijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutn
                     ? db.SkriveneKategorije.Any(s => s.KorisnikId == korisnikId && s.KategorijaId == x.Id)
                     : x.Arhivirana
             })
-            .SingleOrDefaultAsync(ct)
-            ?? throw new PoslovnaGreska("Kategorija ne postoji.", 404);
+            .SingleOrDefaultAsync(ct);
+
+        // Tajna kategorija bez otkljucanog sefa se ponasa kao da ne postoji
+        if (kategorija is null || (kategorija.Tajna && !await sef.JeOtkljucanAsync()))
+            throw new PoslovnaGreska("Kategorija ne postoji.", 404);
 
         if (kategorija.Sakrivena)
             throw new PoslovnaGreska("Kategorija je sakrivena. Vratite je da biste je koristili.");
-        if (kategorija.Tajna)
-            throw new PoslovnaGreska("Unos u tajnu kategoriju biće moguć kroz sef.");
     }
 
-    // Prevodi se direktno u SQL: baza vraca samo kolone koje DTO koristi
     private static readonly Expression<Func<Transakcija, TransakcijaDto>> UDto = x => new TransakcijaDto(
         x.Id, x.KategorijaId, x.Kategorija.Naziv, x.Kategorija.Tip, x.Kategorija.Ikonica, x.Kategorija.Boja,
         x.Iznos, x.Valuta, x.KursRsd, x.IznosRsd, x.Datum, x.Opis);
