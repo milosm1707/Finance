@@ -19,7 +19,9 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', loadComponent: () => import('./features/pocetna/pocetna').then((m) => m.Pocetna) },
+            { path: 'transakcije', loadComponent: () => import('./features/transakcije/transakcije').then((m) => m.Transakcije) },
     ],
   },
   { path: '**', redirectTo: '' },
+
 ];

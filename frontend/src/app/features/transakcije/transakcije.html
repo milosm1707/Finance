@@ -1,0 +1,114 @@
+<div class="zaglavlje">
+  <h1>Transakcije</h1>
+  <button mat-flat-button (click)="otvori()">
+    <mat-icon>add</mat-icon>
+    Nova transakcija
+  </button>
+</div>
+
+<form class="filteri" [formGroup]="filterForma">
+  <mat-form-field appearance="outline" class="pretraga">
+    <mat-label>Pretraga opisa</mat-label>
+    <input matInput formControlName="pretraga" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Tip</mat-label>
+    <mat-select formControlName="tip">
+      <mat-option [value]="null">Svi</mat-option>
+      <mat-option value="Rashod">Rashodi</mat-option>
+      <mat-option value="Prihod">Prihodi</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Kategorija</mat-label>
+    <mat-select formControlName="kategorijaId">
+      <mat-option [value]="null">Sve</mat-option>
+      @for (k of kategorijeZaFilter(); track k.id) {
+        <mat-option [value]="k.id">{{ k.naziv }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Period</mat-label>
+    <mat-date-range-input [rangePicker]="period">
+      <input matStartDate formControlName="od" placeholder="Od" />
+      <input matEndDate formControlName="do" placeholder="Do" />
+    </mat-date-range-input>
+    <mat-datepicker-toggle matIconSuffix [for]="period" />
+    <mat-date-range-picker #period />
+  </mat-form-field>
+
+  <button mat-button type="button" (click)="ocistiFiltere()">Očisti filtere</button>
+</form>
+
+@if (ucitava()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (rezultat(); as r) {
+  <div class="zbirovi">
+    <span>Rashodi: <strong class="rashod">{{ r.ukupnoRashodRsd | number: '1.2-2' }} RSD</strong></span>
+    <span>Prihodi: <strong class="prihod">{{ r.ukupnoPrihodRsd | number: '1.2-2' }} RSD</strong></span>
+    <span>Transakcija: <strong>{{ r.ukupno }}</strong></span>
+  </div>
+
+  <div class="tabela-omot">
+    <table mat-table [dataSource]="r.stavke">
+      <ng-container matColumnDef="datum">
+        <th mat-header-cell *matHeaderCellDef>Datum</th>
+        <td mat-cell *matCellDef="let t">{{ t.datum | date: 'd. MMM y.' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="opis">
+        <th mat-header-cell *matHeaderCellDef>Opis</th>
+        <td mat-cell *matCellDef="let t">
+          <div class="opis">
+            <mat-icon [style.color]="t.boja">{{ t.ikonica ?? 'paid' }}</mat-icon>
+            <div>
+              <div>{{ t.opis || '—' }}</div>
+              <div class="sporedno">{{ t.kategorijaNaziv }}</div>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="iznos">
+        <th mat-header-cell *matHeaderCellDef class="desno">Iznos</th>
+        <td mat-cell *matCellDef="let t" class="desno">
+          <div [class]="t.tip === 'Rashod' ? 'rashod' : 'prihod'">
+            {{ t.tip === 'Rashod' ? '−' : '+' }}{{ t.iznos | number: '1.2-2' }} {{ t.valuta }}
+          </div>
+          @if (t.valuta !== 'RSD') {
+            <div class="sporedno">{{ t.iznosRsd | number: '1.2-2' }} RSD</div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="akcije">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let t" class="desno">
+          <button mat-icon-button (click)="otvori(t)" aria-label="Izmeni"><mat-icon>edit</mat-icon></button>
+          <button mat-icon-button (click)="obrisi(t)" aria-label="Obriši"><mat-icon>delete</mat-icon></button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="kolone"></tr>
+      <tr mat-row *matRowDef="let red; columns: kolone"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell prazno" [attr.colspan]="kolone.length">Nema transakcija za izabrane filtere.</td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="r.ukupno"
+    [pageIndex]="strana() - 1"
+    [pageSize]="velicina()"
+    [pageSizeOptions]="[10, 20, 50]"
+    (page)="promeniStranu($event)"
+  />
+}

@@ -50,3 +50,32 @@ export interface StranicaTransakcija {
   ukupnoRashodRsd: number;
   ukupnoPrihodRsd: number;
 }
+
+export interface KategorijaDto {
+  id: string;
+  naziv: string;
+  tip: TipKategorije;
+  ikonica: string | null;
+  boja: string | null;
+  podrazumevana: boolean;
+  tajna: boolean;
+  arhivirana: boolean;
+}
+
+export interface TransakcijaZahtev {
+  kategorijaId: string;
+  iznos: number;
+  valuta: string;
+  datum: string;
+  opis: string | null;
+}
+
+export interface TransakcijaFilter {
+  pretraga?: string;
+  tip?: TipKategorije;
+  kategorijaId?: string;
+  od?: string;
+  do?: string;
+  stranica: number;
+  velicina: number;
+}
