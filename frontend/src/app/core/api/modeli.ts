@@ -79,3 +79,11 @@ export interface TransakcijaFilter {
   stranica: number;
   velicina: number;
 }
+
+export interface KategorijaZahtev {
+  naziv: string;
+  tip: TipKategorije;
+  ikonica: string | null;
+  boja: string | null;
+  tajna: boolean;
+}

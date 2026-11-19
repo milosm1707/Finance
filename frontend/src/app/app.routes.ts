@@ -18,8 +18,9 @@ export const routes: Routes = [
     component: Okvir,
     canActivate: [authGuard],
     children: [
-      { path: '', loadComponent: () => import('./features/pocetna/pocetna').then((m) => m.Pocetna) },
-            { path: 'transakcije', loadComponent: () => import('./features/transakcije/transakcije').then((m) => m.Transakcije) },
+        { path: '', loadComponent: () => import('./features/pocetna/pocetna').then((m) => m.Pocetna) },
+        { path: 'transakcije', loadComponent: () => import('./features/transakcije/transakcije').then((m) => m.Transakcije) },
+        { path: 'kategorije', loadComponent: () => import('./features/kategorije/kategorije').then((m) => m.Kategorije) },
     ],
   },
   { path: '**', redirectTo: '' },

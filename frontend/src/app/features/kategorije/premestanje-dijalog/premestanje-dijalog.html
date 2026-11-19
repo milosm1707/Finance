@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>Kategorija „{{ podaci.kategorija.naziv }}" ima transakcije</h2>
+
+<mat-dialog-content>
+  <p>{{ podaci.poruka }}</p>
+  <p>Izaberite kategoriju u koju će se transakcije prebaciti. Posle toga se „{{ podaci.kategorija.naziv }}" briše.</p>
+
+  <mat-form-field appearance="outline" class="cilj">
+    <mat-label>Prebaci u</mat-label>
+    <mat-select [formControl]="cilj">
+      @for (k of podaci.ciljevi; track k.id) {
+        <mat-option [value]="k.id">
+          <mat-icon [style.color]="k.boja">{{ k.ikonica ?? 'label' }}</mat-icon>
+          {{ k.naziv }}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Otkaži</button>
+  <button mat-flat-button [disabled]="cilj.invalid" [mat-dialog-close]="cilj.value">Prebaci i obriši</button>
+</mat-dialog-actions>
