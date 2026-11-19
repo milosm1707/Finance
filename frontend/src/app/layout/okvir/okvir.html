@@ -1,0 +1,38 @@
+<mat-sidenav-container class="kontejner">
+  <mat-sidenav #meni class="meni" [mode]="mobilni() ? 'over' : 'side'" [opened]="!mobilni()">
+    <div class="logo">Finansije</div>
+    <mat-nav-list>
+      @for (s of stavke; track s.putanja) {
+        <a
+          mat-list-item
+          [routerLink]="s.putanja"
+          routerLinkActive="aktivna"
+          [routerLinkActiveOptions]="{ exact: s.putanja === '/' }"
+          (click)="mobilni() && meni.close()"
+        >
+          <mat-icon matListItemIcon>{{ s.ikonica }}</mat-icon>
+          <span matListItemTitle>{{ s.naziv }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="traka">
+      @if (mobilni()) {
+        <button mat-icon-button (click)="meni.toggle()" aria-label="Meni">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="razmak"></span>
+      <span class="ime">{{ auth.korisnik()?.ime }}</span>
+      <button mat-icon-button (click)="auth.odjava()" aria-label="Odjava">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <main class="sadrzaj">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

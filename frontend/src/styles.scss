@@ -37,3 +37,39 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* Zajednicko za prijavu i registraciju */
+.auth-strana {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--mat-sys-surface-container);
+}
+
+.auth-kartica {
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-kartica form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.greska {
+  color: var(--mat-sys-error);
+  margin: 0 0 8px;
+}

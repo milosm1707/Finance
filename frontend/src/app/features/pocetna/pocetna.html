@@ -1,0 +1,48 @@
+<h1>Zdravo, {{ auth.korisnik()?.ime }}</h1>
+
+@if (podaci(); as p) {
+  <div class="kartice">
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <div class="oznaka">Ukupni rashodi</div>
+        <div class="iznos rashod">{{ p.ukupnoRashodRsd | number: '1.2-2' }} RSD</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <div class="oznaka">Ukupni prihodi</div>
+        <div class="iznos prihod">{{ p.ukupnoPrihodRsd | number: '1.2-2' }} RSD</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <div class="oznaka">Broj transakcija</div>
+        <div class="iznos">{{ p.ukupno }}</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Poslednje transakcije</mat-card-title>
+    </mat-card-header>
+    <mat-list>
+      @for (t of p.stavke; track t.id) {
+        <mat-list-item>
+          <mat-icon matListItemIcon [style.color]="t.boja">{{ t.ikonica ?? 'paid' }}</mat-icon>
+          <span matListItemTitle>{{ t.opis || t.kategorijaNaziv }}</span>
+          <span matListItemLine>{{ t.kategorijaNaziv }} · {{ t.datum | date: 'd. MMM y.' }}</span>
+          <span matListItemMeta [class]="t.tip === 'Rashod' ? 'rashod' : 'prihod'">
+            {{ t.tip === 'Rashod' ? '−' : '+' }}{{ t.iznos | number: '1.2-2' }} {{ t.valuta }}
+          </span>
+        </mat-list-item>
+      } @empty {
+        <p class="prazno">Još nema transakcija.</p>
+      }
+    </mat-list>
+  </mat-card>
+} @else {
+  <p>Učitavanje...</p>
+}
