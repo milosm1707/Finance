@@ -1,0 +1,40 @@
+.kontejner {
+  height: 100vh;
+}
+
+.meni {
+  width: 240px;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 600;
+  padding: 20px 16px;
+}
+
+.aktivna {
+  background: var(--mat-sys-secondary-container);
+}
+
+.traka {
+  gap: 8px;
+}
+
+.razmak {
+  flex: 1;
+}
+
+.ime {
+  font-size: 14px;
+}
+
+.sadrzaj {
+  padding: 24px;
+  max-width: 1200px;
+}
+
+@media (max-width: 768px) {
+  .sadrzaj {
+    padding: 16px;
+  }
+}

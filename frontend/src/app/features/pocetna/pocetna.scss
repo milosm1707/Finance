@@ -1,0 +1,30 @@
+.kartice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.oznaka {
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.iznos {
+  font-size: 24px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.rashod {
+  color: var(--mat-sys-error);
+}
+
+.prihod {
+  color: #2e7d32;
+}
+
+.prazno {
+  padding: 16px;
+  margin: 0;
+}
