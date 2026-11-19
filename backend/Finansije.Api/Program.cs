@@ -3,6 +3,7 @@ using Finansije.Api.Greske;
 using Finansije.Application;
 using Finansije.Application.Abstrakcije;
 using Finansije.Infrastructure;
+using Finansije.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -50,6 +51,16 @@ builder.Services.AddControllers()
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Test podaci: dotnet run --project Finansije.Api --launch-profile http -- --seed
+if (args.Contains("--seed"))
+{
+    if (!app.Environment.IsDevelopment())
+        throw new InvalidOperationException("Test podaci mogu da se ubace samo u Development okruženju.");
+
+    await TestPodaci.UbaciAsync(app.Services);
+    return;
+}
 
 app.UseExceptionHandler();
 

@@ -16,8 +16,8 @@ POST {{api}}/api/auth/prijava
 Content-Type: application/json
 
 {
-  "email": "milos@test.com",
-  "lozinka": "Lozinka123!"
+  "email": "milos@finansije.test",
+  "lozinka": "Demo12345!"
 }
 
 ### Ko sam ja
