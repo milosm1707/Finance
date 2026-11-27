@@ -1,0 +1,33 @@
+.zaglavlje {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.traka {
+  margin-top: 12px;
+}
+
+.grupe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+.sakrivena {
+  opacity: 0.55;
+}
+
+.prazno {
+  padding: 16px;
+  margin: 0;
+}

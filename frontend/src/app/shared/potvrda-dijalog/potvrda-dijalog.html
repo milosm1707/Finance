@@ -1,0 +1,6 @@
+<h2 mat-dialog-title>{{ podaci.naslov }}</h2>
+<mat-dialog-content>{{ podaci.poruka }}</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button [mat-dialog-close]="false">Otkaži</button>
+  <button mat-flat-button [mat-dialog-close]="true">{{ podaci.dugme ?? 'Potvrdi' }}</button>
+</mat-dialog-actions>

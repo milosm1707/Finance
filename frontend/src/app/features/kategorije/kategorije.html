@@ -1,0 +1,62 @@
+<div class="zaglavlje">
+  <h1>Kategorije</h1>
+  <button mat-flat-button (click)="otvori()">
+    <mat-icon>add</mat-icon>
+    Nova kategorija
+  </button>
+</div>
+
+<mat-slide-toggle [checked]="prikaziSakrivene()" (change)="prikaziSakrivene.set($event.checked)">
+  Prikaži sakrivene
+</mat-slide-toggle>
+
+@if (ucitava()) {
+  <mat-progress-bar mode="indeterminate" class="traka" />
+}
+
+<div class="grupe">
+  @for (g of grupe(); track g.naslov) {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ g.naslov }}</mat-card-title>
+      </mat-card-header>
+
+      <mat-list>
+        @for (k of g.stavke; track k.id) {
+          <mat-list-item [class.sakrivena]="k.arhivirana">
+            <mat-icon matListItemIcon [style.color]="k.boja">{{ k.ikonica ?? 'label' }}</mat-icon>
+            <span matListItemTitle>{{ k.naziv }}</span>
+            <span matListItemLine>
+              {{ k.podrazumevana ? 'Podrazumevana' : 'Moja' }}{{ k.arhivirana ? ' · sakrivena' : '' }}
+            </span>
+
+            <button matListItemMeta mat-icon-button [matMenuTriggerFor]="meni" [attr.aria-label]="'Akcije za ' + k.naziv">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+
+            <mat-menu #meni="matMenu">
+              @if (!k.podrazumevana) {
+                <button mat-menu-item (click)="otvori(k)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Izmeni</span>
+                </button>
+              }
+              <button mat-menu-item (click)="promeniSakrivanje(k)">
+                <mat-icon>{{ k.arhivirana ? 'visibility' : 'visibility_off' }}</mat-icon>
+                <span>{{ k.arhivirana ? 'Vrati' : 'Sakrij' }}</span>
+              </button>
+              @if (!k.podrazumevana) {
+                <button mat-menu-item (click)="obrisi(k)">
+                  <mat-icon>delete</mat-icon>
+                  <span>Obriši</span>
+                </button>
+              }
+            </mat-menu>
+          </mat-list-item>
+        } @empty {
+          <p class="prazno">Nema kategorija.</p>
+        }
+      </mat-list>
+    </mat-card>
+  }
+</div>
