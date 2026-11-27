@@ -1,0 +1,180 @@
+<h1>Sef</h1>
+
+@if (ucitava()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (status(); as s) {
+  @if (!s.postoji) {
+    <!-- 1. Sef jos ne postoji: postavljanje PIN-a -->
+    <mat-card appearance="outlined" class="forma-kartica">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>lock</mat-icon>
+        <mat-card-title>Napravite sef</mat-card-title>
+        <mat-card-subtitle>Tajne kategorije i transakcije vide se samo ovde, uz PIN.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="postaviForma" (ngSubmit)="postavi()">
+          <mat-form-field appearance="outline">
+            <mat-label>PIN (4–8 cifara)</mat-label>
+            <input matInput type="password" inputmode="numeric" formControlName="pin" autocomplete="new-password" />
+            @if (postaviForma.controls.pin.invalid) {
+              <mat-error>PIN mora imati od 4 do 8 cifara.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Ponovite PIN</mat-label>
+            <input matInput type="password" inputmode="numeric" formControlName="potvrda" autocomplete="new-password" />
+          </mat-form-field>
+          @if (postaviForma.hasError('razliciti') && postaviForma.controls.potvrda.touched) {
+            <p class="greska">PIN-ovi se ne poklapaju.</p>
+          }
+          @if (greska()) {
+            <p class="greska" role="alert">{{ greska() }}</p>
+          }
+          <button mat-flat-button type="submit" [disabled]="ucitava()">Napravi sef</button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  } @else if (!sef.otkljucan()) {
+    <!-- 2. Sef postoji i zakljucan je: PIN ili reset -->
+    <mat-card appearance="outlined" class="forma-kartica">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>lock</mat-icon>
+        <mat-card-title>{{ prikaziReset() ? 'Novi PIN' : 'Sef je zaključan' }}</mat-card-title>
+        @if (s.zakljucanDo) {
+          <mat-card-subtitle class="greska">Previše pogrešnih pokušaja. Pokušajte posle {{ s.zakljucanDo | date: 'HH:mm' }}.</mat-card-subtitle>
+        }
+      </mat-card-header>
+      <mat-card-content>
+        @if (!prikaziReset()) {
+          <form [formGroup]="otkljucajForma" (ngSubmit)="otkljucaj()">
+            <mat-form-field appearance="outline">
+              <mat-label>PIN</mat-label>
+              <input matInput type="password" inputmode="numeric" formControlName="pin" autocomplete="off" />
+            </mat-form-field>
+            @if (greska()) {
+              <p class="greska" role="alert">{{ greska() }}</p>
+            }
+            <button mat-flat-button type="submit" [disabled]="ucitava()">Otključaj</button>
+            <button mat-button type="button" (click)="prikaziReset.set(true); greska.set(null)">Zaboravili ste PIN?</button>
+          </form>
+        } @else {
+          <form [formGroup]="resetForma" (ngSubmit)="resetuj()">
+            <p class="napomena">Za novi PIN unesite lozinku naloga.</p>
+            <mat-form-field appearance="outline">
+              <mat-label>Lozinka naloga</mat-label>
+              <input matInput type="password" formControlName="lozinka" autocomplete="current-password" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Novi PIN (4–8 cifara)</mat-label>
+              <input matInput type="password" inputmode="numeric" formControlName="noviPin" autocomplete="new-password" />
+              @if (resetForma.controls.noviPin.invalid) {
+                <mat-error>PIN mora imati od 4 do 8 cifara.</mat-error>
+              }
+            </mat-form-field>
+            @if (greska()) {
+              <p class="greska" role="alert">{{ greska() }}</p>
+            }
+            <button mat-flat-button type="submit" [disabled]="ucitava()">Promeni PIN</button>
+            <button mat-button type="button" (click)="prikaziReset.set(false); greska.set(null)">Nazad</button>
+          </form>
+        }
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <!-- 3. Sef je otkljucan -->
+    <div class="traka-sefa">
+      <mat-icon>lock_open</mat-icon>
+      <span>Sef je otključan · zaključava se za {{ preostalo() }}</span>
+      <span class="razmak"></span>
+      <button mat-stroked-button (click)="zakljucaj()">
+        <mat-icon>lock</mat-icon>
+        Zaključaj
+      </button>
+    </div>
+
+    @if (podaci(); as p) {
+      <div class="kartice">
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <div class="oznaka">Stvarni ukupni rashodi</div>
+            <div class="iznos rashod">{{ p.sve.ukupnoRashodRsd | number: '1.2-2' }} RSD</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <div class="oznaka">Od toga tajno</div>
+            <div class="iznos">{{ p.tajne.ukupnoRashodRsd | number: '1.2-2' }} RSD</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <div class="oznaka">Stvarni ukupni prihodi</div>
+            <div class="iznos prihod">{{ p.sve.ukupnoPrihodRsd | number: '1.2-2' }} RSD</div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div class="grupe">
+        <mat-card appearance="outlined">
+          <mat-card-header class="kartica-zaglavlje">
+            <mat-card-title>Tajne kategorije</mat-card-title>
+            <button mat-icon-button (click)="otvoriKategoriju()" aria-label="Nova tajna kategorija"><mat-icon>add</mat-icon></button>
+          </mat-card-header>
+          <mat-list>
+            @for (k of tajneKategorije(); track k.id) {
+              <mat-list-item>
+                <mat-icon matListItemIcon [style.color]="k.boja">{{ k.ikonica ?? 'label' }}</mat-icon>
+                <span matListItemTitle>{{ k.naziv }}</span>
+                <span matListItemLine>{{ k.tip === 'Rashod' ? 'Rashod' : 'Prihod' }}</span>
+                <button matListItemMeta mat-icon-button [matMenuTriggerFor]="meni" [attr.aria-label]="'Akcije za ' + k.naziv">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #meni="matMenu">
+                  <button mat-menu-item (click)="otvoriKategoriju(k)"><mat-icon>edit</mat-icon><span>Izmeni</span></button>
+                  <button mat-menu-item (click)="obrisiKategoriju(k)"><mat-icon>delete</mat-icon><span>Obriši</span></button>
+                </mat-menu>
+              </mat-list-item>
+            } @empty {
+              <p class="prazno">Nemate tajnih kategorija.</p>
+            }
+          </mat-list>
+        </mat-card>
+
+        <mat-card appearance="outlined">
+          <mat-card-header class="kartica-zaglavlje">
+            <mat-card-title>Tajne transakcije</mat-card-title>
+            <button
+              mat-icon-button
+              (click)="otvoriTransakciju()"
+              [disabled]="tajneKategorije().length === 0"
+              aria-label="Nova tajna transakcija"
+            >
+              <mat-icon>add</mat-icon>
+            </button>
+          </mat-card-header>
+          <mat-list>
+            @for (t of p.tajne.stavke; track t.id) {
+              <mat-list-item>
+                <mat-icon matListItemIcon [style.color]="t.boja">{{ t.ikonica ?? 'paid' }}</mat-icon>
+                <span matListItemTitle>{{ t.opis || t.kategorijaNaziv }}</span>
+                <span matListItemLine>
+                  {{ t.tip === 'Rashod' ? '−' : '+' }}{{ t.iznos | number: '1.2-2' }} {{ t.valuta }} · {{ t.datum | date: 'd. MMM y.' }}
+                </span>
+                <span matListItemMeta class="akcije">
+                  <button mat-icon-button (click)="otvoriTransakciju(t)" aria-label="Izmeni"><mat-icon>edit</mat-icon></button>
+                  <button mat-icon-button (click)="obrisiTransakciju(t)" aria-label="Obriši"><mat-icon>delete</mat-icon></button>
+                </span>
+              </mat-list-item>
+            } @empty {
+              <p class="prazno">
+                {{ tajneKategorije().length === 0 ? 'Prvo napravite tajnu kategoriju.' : 'Nema tajnih transakcija.' }}
+              </p>
+            }
+          </mat-list>
+        </mat-card>
+      </div>
+    }
+  }
+}

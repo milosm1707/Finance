@@ -19,6 +19,7 @@ export interface TransakcijaDijalogPodaci {
   transakcija?: TransakcijaDto;
   kategorije: KategorijaDto[];
   valute: string[];
+  uSefu?: boolean;
 }
 
 @Component({
@@ -86,7 +87,10 @@ export class TransakcijaDijalog {
     this.ucitava.set(true);
     this.greska.set(null);
 
-    const poziv = this.postojeca ? this.api.izmeni(this.postojeca.id, zahtev) : this.api.kreiraj(zahtev);
+    const uSefu = this.podaci.uSefu ?? false;
+    const poziv = this.postojeca
+      ? this.api.izmeni(this.postojeca.id, zahtev, uSefu)
+      : this.api.kreiraj(zahtev, uSefu);
 
     poziv.subscribe({
       next: () => this.ref.close(true),

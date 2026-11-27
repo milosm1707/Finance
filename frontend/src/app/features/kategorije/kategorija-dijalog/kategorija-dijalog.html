@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>{{ izmena ? 'Izmena kategorije' : 'Nova kategorija' }}</h2>
+<h2 mat-dialog-title>{{ izmena ? 'Izmena kategorije' : tajna ? 'Nova tajna kategorija' : 'Nova kategorija' }}</h2>
 
 <form [formGroup]="forma" (ngSubmit)="sacuvaj()">
   <mat-dialog-content class="polja">

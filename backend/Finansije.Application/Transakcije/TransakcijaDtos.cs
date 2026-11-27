@@ -35,6 +35,7 @@ public class TransakcijaFilter
     public string? Pretraga { get; set; }
     public int Stranica { get; set; } = 1;
     public int Velicina { get; set; } = 20;
+    public bool SamoTajne { get; set; }
 }
 
 public record StranicaTransakcija(

@@ -15,6 +15,8 @@ import { BOJE, IKONICE } from '../../../core/kategorije-izgled';
 
 export interface KategorijaDijalogPodaci {
   kategorija?: KategorijaDto;
+  tajna?: boolean;
+  uSefu?: boolean;
 }
 
 @Component({
@@ -26,7 +28,9 @@ export interface KategorijaDijalogPodaci {
 export class KategorijaDijalog {
   private readonly api = inject(KategorijeApi);
   private readonly ref = inject<MatDialogRef<KategorijaDijalog, boolean>>(MatDialogRef);
-  private readonly postojeca = inject<KategorijaDijalogPodaci>(MAT_DIALOG_DATA).kategorija;
+  private readonly podaci = inject<KategorijaDijalogPodaci>(MAT_DIALOG_DATA);
+  private readonly postojeca = this.podaci.kategorija;
+  protected readonly tajna = this.postojeca?.tajna ?? this.podaci.tajna ?? false;
 
   protected readonly izmena = !!this.postojeca;
   protected readonly ikonice = IKONICE;
@@ -59,13 +63,16 @@ export class KategorijaDijalog {
       tip: v.tip,
       ikonica: v.ikonica,
       boja: v.boja,
-      tajna: this.postojeca?.tajna ?? false, // tajnost se menja samo kroz sef
+      tajna: this.tajna,
     };
 
     this.ucitava.set(true);
     this.greska.set(null);
 
-    const poziv = this.postojeca ? this.api.izmeni(this.postojeca.id, zahtev) : this.api.kreiraj(zahtev);
+    const uSefu = this.podaci.uSefu ?? false;
+    const poziv = this.postojeca
+      ? this.api.izmeni(this.postojeca.id, zahtev, uSefu)
+      : this.api.kreiraj(zahtev, uSefu);
 
     poziv.subscribe({
       next: () => this.ref.close(true),

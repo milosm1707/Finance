@@ -78,6 +78,7 @@ export interface TransakcijaFilter {
   do?: string;
   stranica: number;
   velicina: number;
+  samoTajne?: boolean;
 }
 
 export interface KategorijaZahtev {
@@ -86,4 +87,14 @@ export interface KategorijaZahtev {
   ikonica: string | null;
   boja: string | null;
   tajna: boolean;
+}
+
+export interface SefStatusDto {
+  postoji: boolean;
+  zakljucanDo: string | null;
+}
+
+export interface SefTokenDto {
+  token: string;
+  istice: string;
 }

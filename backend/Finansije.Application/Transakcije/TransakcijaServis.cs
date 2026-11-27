@@ -18,6 +18,7 @@ public class TransakcijaServis(IFinansijeDbContext db, ITrenutniKorisnik trenutn
         if (f.Do is { } doDatuma) upit = upit.Where(x => x.Datum <= doDatuma);
         if (f.KategorijaId is { } kategorijaId) upit = upit.Where(x => x.KategorijaId == kategorijaId);
         if (f.Tip is { } tip) upit = upit.Where(x => x.Kategorija.Tip == tip);
+        if (f.SamoTajne) upit = upit.Where(x => x.Kategorija.Tajna);
         if (!string.IsNullOrWhiteSpace(f.Pretraga))
         {
             var pojam = f.Pretraga.Trim().ToLower();
