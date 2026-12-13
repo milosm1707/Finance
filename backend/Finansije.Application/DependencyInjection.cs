@@ -1,4 +1,5 @@
 ﻿using Finansije.Application.Auth;
+using Finansije.Application.Izvestaji;
 using Finansije.Application.Kategorije;
 using Finansije.Application.Sefovi;
 using Finansije.Application.Transakcije;
@@ -14,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<KategorijaServis>();
         services.AddScoped<TransakcijaServis>();
         services.AddScoped<SefServis>();
+        services.AddScoped<IzvestajServis>();
         return services;
     }
 }

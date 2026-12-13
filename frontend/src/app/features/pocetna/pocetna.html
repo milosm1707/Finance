@@ -1,48 +1,96 @@
-<h1>Zdravo, {{ auth.korisnik()?.ime }}</h1>
+<div class="zaglavlje">
+  <h1>Zdravo, {{ auth.korisnik()?.ime }}</h1>
+  <div class="izbor-meseca">
+    <button mat-icon-button (click)="promeniMesec(-1)" aria-label="Prethodni mesec"><mat-icon>chevron_left</mat-icon></button>
+    <span class="naziv-meseca">{{ nazivMeseca() }}</span>
+    <button mat-icon-button (click)="promeniMesec(1)" [disabled]="jeTekuciMesec()" aria-label="Sledeći mesec">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+</div>
 
-@if (podaci(); as p) {
+@if (pregled(); as p) {
   <div class="kartice">
     <mat-card appearance="outlined">
       <mat-card-content>
-        <div class="oznaka">Ukupni rashodi</div>
-        <div class="iznos rashod">{{ p.ukupnoRashodRsd | number: '1.2-2' }} RSD</div>
+        <div class="oznaka">Rashodi</div>
+        <div class="iznos rashod">{{ p.rashodRsd | number: '1.2-2' }} RSD</div>
+        @if (promena(); as pr) {
+          <div class="promena" [class.gore]="pr > 0" [class.dole]="pr < 0">
+            {{ pr > 0 ? '▲' : '▼' }} {{ pr | number: '1.0-0' }}% u odnosu na prethodni mesec
+          </div>
+        }
       </mat-card-content>
     </mat-card>
 
     <mat-card appearance="outlined">
       <mat-card-content>
-        <div class="oznaka">Ukupni prihodi</div>
-        <div class="iznos prihod">{{ p.ukupnoPrihodRsd | number: '1.2-2' }} RSD</div>
+        <div class="oznaka">Prihodi</div>
+        <div class="iznos prihod">{{ p.prihodRsd | number: '1.2-2' }} RSD</div>
       </mat-card-content>
     </mat-card>
 
     <mat-card appearance="outlined">
       <mat-card-content>
-        <div class="oznaka">Broj transakcija</div>
-        <div class="iznos">{{ p.ukupno }}</div>
+        <div class="oznaka">Bilans</div>
+        <div class="iznos" [class.rashod]="p.prihodRsd - p.rashodRsd < 0" [class.prihod]="p.prihodRsd - p.rashodRsd >= 0">
+          {{ p.prihodRsd - p.rashodRsd | number: '1.2-2' }} RSD
+        </div>
+        <div class="oznaka">{{ p.brojTransakcija }} transakcija u mesecu</div>
       </mat-card-content>
     </mat-card>
   </div>
 
-  <mat-card appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>Poslednje transakcije</mat-card-title>
-    </mat-card-header>
-    <mat-list>
-      @for (t of p.stavke; track t.id) {
-        <mat-list-item>
-          <mat-icon matListItemIcon [style.color]="t.boja">{{ t.ikonica ?? 'paid' }}</mat-icon>
-          <span matListItemTitle>{{ t.opis || t.kategorijaNaziv }}</span>
-          <span matListItemLine>{{ t.kategorijaNaziv }} · {{ t.datum | date: 'd. MMM y.' }}</span>
-          <span matListItemMeta [class]="t.tip === 'Rashod' ? 'rashod' : 'prihod'">
-            {{ t.tip === 'Rashod' ? '−' : '+' }}{{ t.iznos | number: '1.2-2' }} {{ t.valuta }}
-          </span>
-        </mat-list-item>
-      } @empty {
-        <p class="prazno">Još nema transakcija.</p>
-      }
-    </mat-list>
-  </mat-card>
+  <div class="grafikoni">
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Rashodi po kategorijama</mat-card-title></mat-card-header>
+      <mat-card-content>
+        @if (krofna(); as k) {
+          <app-grafikon [konfiguracija]="k" />
+          <ul class="legenda">
+            @for (s of legenda(); track s.kategorijaId) {
+              <li>
+                <span class="tacka" [style.background]="s.boja ?? '#90A4AE'"></span>
+                <span class="naziv">{{ s.naziv }}</span>
+                <span class="vrednost">{{ s.iznosRsd | number: '1.0-0' }} RSD · {{ s.udeo | number: '1.0-0' }}%</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="prazno">Nema rashoda u ovom mesecu.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Poslednjih šest meseci</mat-card-title></mat-card-header>
+      <mat-card-content>
+        @if (stubici(); as s) {
+          <app-grafikon [konfiguracija]="s" />
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+} @else if (pregled() === null) {
+  <p class="greska">Pregled trenutno nije dostupan. Proverite da li je API pokrenut.</p>
 } @else {
   <p>Učitavanje...</p>
 }
+
+<mat-card appearance="outlined" class="poslednje">
+  <mat-card-header><mat-card-title>Poslednje transakcije</mat-card-title></mat-card-header>
+  <mat-list>
+    @for (t of poslednje()?.stavke ?? []; track t.id) {
+      <mat-list-item>
+        <mat-icon matListItemIcon [style.color]="t.boja">{{ t.ikonica ?? 'paid' }}</mat-icon>
+        <span matListItemTitle>{{ t.opis || t.kategorijaNaziv }}</span>
+        <span matListItemLine>{{ t.kategorijaNaziv }} · {{ t.datum | date: 'd. MMM y.' }}</span>
+        <span matListItemMeta [class]="t.tip === 'Rashod' ? 'rashod' : 'prihod'">
+          {{ t.tip === 'Rashod' ? '−' : '+' }}{{ t.iznos | number: '1.2-2' }} {{ t.valuta }}
+        </span>
+      </mat-list-item>
+    } @empty {
+      <p class="prazno">Još nema transakcija.</p>
+    }
+  </mat-list>
+</mat-card>

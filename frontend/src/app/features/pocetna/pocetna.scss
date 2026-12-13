@@ -1,6 +1,30 @@
+.zaglavlje {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.izbor-meseca {
+  display: flex;
+  align-items: center;
+}
+
+.naziv-meseca {
+  min-width: 150px;
+  text-align: center;
+  font-weight: 500;
+}
+
 .kartice {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
   margin-bottom: 16px;
 }
@@ -13,7 +37,59 @@
 .iznos {
   font-size: 24px;
   font-weight: 600;
-  margin-top: 4px;
+  margin: 4px 0;
+}
+
+.promena {
+  font-size: 13px;
+
+  &.gore {
+    color: var(--mat-sys-error);
+  }
+
+  &.dole {
+    color: #2e7d32;
+  }
+}
+
+.grafikoni {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: start;
+}
+
+.legenda {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .tacka {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .naziv {
+    flex: 1;
+  }
+
+  .vrednost {
+    color: var(--mat-sys-on-surface-variant);
+    white-space: nowrap;
+  }
 }
 
 .rashod {
@@ -27,4 +103,14 @@
 .prazno {
   padding: 16px;
   margin: 0;
+}
+
+.greska {
+  color: var(--mat-sys-error);
+}
+
+@media (max-width: 600px) {
+  .grafikoni {
+    grid-template-columns: 1fr;
+  }
 }

@@ -98,3 +98,28 @@ export interface SefTokenDto {
   token: string;
   istice: string;
 }
+export interface KategorijaZbirDto {
+  kategorijaId: string;
+  naziv: string;
+  boja: string | null;
+  ikonica: string | null;
+  iznosRsd: number;
+}
+
+export interface MesecZbirDto {
+  godina: number;
+  mesec: number;
+  rashodRsd: number;
+  prihodRsd: number;
+}
+
+export interface PregledDto {
+  godina: number;
+  mesec: number;
+  rashodRsd: number;
+  prihodRsd: number;
+  rashodPrethodniRsd: number;
+  brojTransakcija: number;
+  rashodiPoKategorijama: KategorijaZbirDto[];
+  poslednjiMeseci: MesecZbirDto[];
+}
